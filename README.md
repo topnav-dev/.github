@@ -8,17 +8,6 @@
 
 | 專案 / 儲存庫 | 說明 |
 | :--- | :--- |
-| [**GPM4_image_tool**](https://github.com/topnav-dev/GPM4_image_tool) | GPM4 影像、圖標與點陣字型二進位轉換工具 |
-| [**snagboot**](https://github.com/topnav-dev/snagboot) | 嵌入式平台通用復原、開機導引與 Flash 燒錄工具 |
-| [**toolchains-builder**](https://github.com/topnav-dev/toolchains-builder) | 嵌入式 GCC 交叉編譯工具鏈建置與自動化腳本 |
-
----
-
-## 💻 桌面端與除錯工具（Desktop & Development Tools）
-
-| 專案 / 儲存庫 | 說明 |
-| :--- | :--- |
-| [**jessibuca**](https://github.com/topnav-dev/jessibuca) | 開源純 H5 跨平台低延遲直播流播放器前端組件 |
 
 ---
 
