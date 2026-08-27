@@ -17,14 +17,6 @@
 
 ---
 
-## 📦 已封存歷史專案（Archived Projects）
-
-| 專案 / 儲存庫 | 說明 |
-| :--- | :--- |
-| [**heroku_line_bot**](https://github.com/topnav-dev/heroku_line_bot) | 📦 **已歸檔** · Line Bot 雲端對話與遠端推播機器人 |
-
----
-
 ## ⚙️ 組織首頁自動同步機制（GitHub Actions Automation）
 
 本首頁目錄由 **GitHub Actions** 搭配 `generate_readme.py` 定期巡檢並自動同步維護。
