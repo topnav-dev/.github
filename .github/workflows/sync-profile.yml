@@ -44,5 +44,6 @@ jobs:
             echo "No changes in profile README."
           else
             git commit -m "chore(auto): update profile README from repository changes"
+            git pull --rebase origin main || true
             git push origin main
           fi
