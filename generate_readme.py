@@ -11,35 +11,53 @@ def main():
     with open(json_path, "r", encoding="utf-8") as f:
         repos = json.load(f)
 
-    embedded_repos = []
     mmwave_repos = []
+    embedded_repos = []
     tool_repos = []
-    archived_repos = []
+    misc_archived_repos = []
 
     ignored_names = {".github"}
 
+    mmwave_metadata = {
+        "mmwave_sdk_03_05_00_04": {
+            "domain": "官方平台 SDK",
+            "desc": "TI 官方 77GHz / 60GHz 毫米波雷達 SDK 03.05.00.04 平台套件（含 DPC / DPU 資料處理鏈）",
+            "order": 1
+        },
+        "mmwave_automotive_toolbox_3_4_0": {
+            "domain": "車載雷達應用",
+            "desc": "TI 汽車車載毫米波雷達應用工具箱（車道偵測、車內乘員監測、防撞雷達 Demo）",
+            "order": 2
+        },
+        "mmwave_industrial_toolbox_4_7_0": {
+            "domain": "工業感測應用",
+            "desc": "TI 工業毫米波雷達感測應用工具箱（人員計數、跌倒偵測、生命體徵監測、手勢識別）",
+            "order": 3
+        },
+        "mmwave_matlab": {
+            "domain": "點雲訊號處理",
+            "desc": "TI 毫米波雷達點雲訊號處理、3D FFT 距離-都卜勒熱圖與即時視覺化分析（MATLAB）",
+            "order": 4
+        },
+        "mmwave_workspace": {
+            "domain": "整合工作區",
+            "desc": "毫米波雷達整合工作空間、演算法原型測試與設定檔工具",
+            "order": 5
+        },
+        "mmWave": {
+            "domain": "感測模組範例",
+            "desc": "基於 Batman Kit 毫米波雷達感測器模組之應用範例與驅動",
+            "order": 6
+        },
+    }
+
     descriptions_override = {
-        "GPM4_Platform_Code_V1.0.3_Release2": "GeneralPlus GPM4 晶片平台 SDK 與產品韌體架構（Release 2）",
-        "GPM4_image_tool": "GPM4 影像、圖標與點陣字型二進位轉換工具",
-        "stm32pio-f723": "STM32F723 晶片 PlatformIO 韌體專案與驅動架構",
-        "snagboot": "嵌入式平台通用復原、開機導引與 Flash 燒錄工具",
-        "toolchains-builder": "嵌入式 GCC 交叉編譯工具鏈建置與自動化腳本",
-        "mmwave_sdk_03_05_00_04": "TI 毫米波雷達官方 SDK 03.05.00.04 平台套件",
-        "mmwave_automotive_toolbox_3_4_0": "TI 汽車車載毫米波雷達應用工具箱（Automotive Toolbox）",
-        "mmwave_industrial_toolbox_4_7_0": "TI 工業毫米波雷達感測應用工具箱（Industrial Toolbox）",
-        "mmwave_matlab": "TI 毫米波雷達 Matlab 點雲訊號處理與即時視覺化分析",
-        "mmwave_workspace": "毫米波雷達整合工作空間與演算法測試",
-        "mmWave": "基於 Batman Kit 毫米波雷達感測器模組之應用範例",
-        "electron-vue3-serial": "基於 Electron + Vue 3 開發之現代化跨平台序列埠除錯與通訊終端",
-        "electron-vue3-serial-": "Electron + Vue 3 序列埠通訊專案分支",
-        "jessibuca": "開源純 H5 跨平台低延遲直播流播放器前端組件",
         "heroku_line_bot": "Line Bot 雲端對話與遠端推播機器人",
         "test_tool": "早期測試輔助自動化腳本",
     }
 
     for r in repos:
         name = r.get("name", "")
-        desc = descriptions_override.get(name, r.get("description") or "")
         is_archived = r.get("isArchived", False)
         is_fork = r.get("isFork", False)
         url = r.get("url", f"https://github.com/topnav-dev/{name}")
@@ -49,58 +67,73 @@ def main():
 
         item = {
             "name": name,
-            "desc": desc,
+            "desc": r.get("description") or "",
             "url": url,
             "is_archived": is_archived,
             "is_fork": is_fork
         }
 
-        if is_archived:
-            archived_repos.append(item)
-            continue
-
         name_lower = name.lower()
         if "mmwave" in name_lower:
+            meta = mmwave_metadata.get(name, {
+                "domain": "毫米波雷達",
+                "desc": descriptions_override.get(name, item["desc"]),
+                "order": 99
+            })
+            item["domain"] = meta["domain"]
+            item["desc"] = meta["desc"]
+            item["order"] = meta["order"]
             mmwave_repos.append(item)
+        elif is_archived:
+            item["desc"] = descriptions_override.get(name, item["desc"])
+            misc_archived_repos.append(item)
         elif "gpm" in name_lower or "stm32" in name_lower or "snag" in name_lower or "toolchain" in name_lower:
+            item["desc"] = descriptions_override.get(name, item["desc"])
             embedded_repos.append(item)
         else:
+            item["desc"] = descriptions_override.get(name, item["desc"])
             tool_repos.append(item)
 
+    mmwave_repos.sort(key=lambda x: x.get("order", 99))
     embedded_repos.sort(key=lambda x: x["name"])
-    mmwave_repos.sort(key=lambda x: x["name"])
     tool_repos.sort(key=lambda x: x["name"])
-    archived_repos.sort(key=lambda x: x["name"])
+    misc_archived_repos.sort(key=lambda x: x["name"])
 
     lines = [
         "# topnav-dev",
         "",
-        "歡迎來到 **TopNav Technology（拓航科技）** 開發組織。本組織專注於 **嵌入式系統開發**、**TI 毫米波雷達感測應用**、**微控制器平台 SDK 與編譯工具鏈** 以及 **跨平台桌面除錯工具**。",
-        "",
-        "---",
-        "",
-        "## 🚀 嵌入式韌體與晶片平台（Embedded Platforms & Firmware）",
-        "",
-        "| 專案 / 儲存庫 | 說明 |",
-        "| :--- | :--- |"
+        "歡迎來到 **TopNav Technology（拓航科技）** 開發組織。本組織專注於 **TI 毫米波雷達（mmWave Radar）感測應用**、**點雲訊號處理演算法**、**微控制器與物聯網通訊系統**。",
+        ""
     ]
 
-    for r in embedded_repos:
-        lines.append(f"| [**{r['name']}**]({r['url']}) | {r['desc']} |")
-
+    # 1. TI 毫米波雷達專題（核心技術亮點）
     if mmwave_repos:
+        lines.extend([
+            "---",
+            "",
+            "## 📡 TI 毫米波雷達技術與演算法工具箱（TI mmWave Radar Solutions）",
+            "",
+            "| 模組 / 儲存庫 | 領域 / 分類 | 說明與用途 |",
+            "| :--- | :--- | :--- |"
+        ])
+        for r in mmwave_repos:
+            lines.append(f"| [**{r['name']}**]({r['url']}) | **{r['domain']}** | {r['desc']} |")
+
+    # 2. 嵌入式晶片與韌體平台（僅在有專案時渲染）
+    if embedded_repos:
         lines.extend([
             "",
             "---",
             "",
-            "## 📡 毫米波雷達技術（TI mmWave Radar Solutions）",
+            "## 🚀 嵌入式韌體與晶片平台（Embedded Platforms & Firmware）",
             "",
             "| 專案 / 儲存庫 | 說明 |",
             "| :--- | :--- |"
         ])
-        for r in mmwave_repos:
+        for r in embedded_repos:
             lines.append(f"| [**{r['name']}**]({r['url']}) | {r['desc']} |")
 
+    # 3. 桌面與除錯工具（僅在有專案時渲染）
     if tool_repos:
         lines.extend([
             "",
@@ -114,19 +147,21 @@ def main():
         for r in tool_repos:
             lines.append(f"| [**{r['name']}**]({r['url']}) | {r['desc']} |")
 
-    if archived_repos:
+    # 4. 其他歷史封存專案（僅在有非雷達的封存專案時渲染）
+    if misc_archived_repos:
         lines.extend([
             "",
             "---",
             "",
-            "## 📦 已封存專案（Archived Projects）",
+            "## 📦 已封存歷史專案（Archived Projects）",
             "",
             "| 專案 / 儲存庫 | 說明 |",
             "| :--- | :--- |"
         ])
-        for r in archived_repos:
+        for r in misc_archived_repos:
             lines.append(f"| [**{r['name']}**]({r['url']}) | 📦 **已歸檔** · {r['desc']} |")
 
+    # 5. 自動化同步說明
     lines.extend([
         "",
         "---",
@@ -146,7 +181,7 @@ def main():
     with open("profile/README.md", "w", encoding="utf-8") as f:
         f.write(output_content)
 
-    print("Generated README.md and profile/README.md for topnav-dev successfully.")
+    print("Generated refined README.md and profile/README.md for topnav-dev successfully.")
 
 if __name__ == "__main__":
     main()
